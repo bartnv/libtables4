@@ -427,13 +427,17 @@ function lt_print_block($block, $options = array()) {
 }
 
 function lt_condition($condition, $row = null) {
+  $bare = (count($condition) == 1); // A one-element condition means "show if truthy"
   if (in_array(count($condition), [ 1, 3 ])) array_push($condition, LT_HIDE);
   if (is_string($condition[0])) {
     if (strpos($condition[0], ':') !== FALSE) { $condition[0] = lt_replace_params($condition[0], TRUE); }
     if ((strpos($condition[0], '#') !== FALSE) && !$row) return $condition; // Needs to be evaluated clientside
   }
   if (count($condition) == 2) {
-    if ($condition[0]) $condition[0] = TRUE;
+    if ($condition[0]) {
+      $condition[0] = TRUE;
+      if ($bare) $condition[1] = LT_SHOW; // [expr] shows when truthy instead of hiding
+    }
     else $condition[0] = FALSE;
     return $condition;
   }

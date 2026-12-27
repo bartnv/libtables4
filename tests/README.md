@@ -140,7 +140,6 @@ friends even when the return value is the thing under test).
 * **Characterisation tests.** The suite pins *current* behaviour, including
   oddities, so refactors cannot silently change the contract. Notable pinned
   behaviours:
-  - `lt_condition()` with one element always yields hide, even when truthy.
   - Hash (`#0`) conditions are returned unchanged for clientside evaluation
     when no row is available.
   - Param names stop at the first digit (`:x1` binds `x` and keeps `1`);
@@ -234,7 +233,7 @@ Covered so far (`tests/js/unit/`):
 
 * `helpers.js` — `escape`, `tr`, `generateId`, `replaceHashes`/
   `replaceHashesTable`, including cross-language parity checks against the
-  PHP pins and documented divergences (single-element conditions, regex
+  PHP pins and documented divergences (regex
   delimiter syntax, the `arrayCondition` right-hand-side bug, the
   `console.err` typo).
 * `conditions.js` — `condition`/`arrayCondition` semantics and divergences.

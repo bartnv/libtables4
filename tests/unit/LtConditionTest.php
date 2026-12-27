@@ -63,13 +63,23 @@ final class LtConditionTest extends LtUnitTestCase
         $this->assertStringContainsString('Invalid regex', $this->errorLogContents());
     }
 
-    public function test_single_element_conditions_always_end_up_hidden(): void
+    public function test_single_element_conditions_show_when_truthy(): void
     {
-        // Characterisation: LT_HIDE is appended to one-element conditions too,
-        // so even a truthy element yields hide. This shape is likely dead
-        // configuration, but the behaviour is pinned as-is.
-        $this->assertSame([true, LT_HIDE], lt_condition([true]));
+        // A one-element condition [expr] means "show if truthy, hide
+        // otherwise", matching the clientside condition(). Previously LT_HIDE
+        // was appended unconditionally, so even a truthy element yielded hide.
+        $this->assertSame([true, LT_SHOW], lt_condition([true]));
         $this->assertSame([false, LT_HIDE], lt_condition([false]));
+        $this->assertSame([true, LT_SHOW], lt_condition(['non-empty']));
+        $this->assertSame([false, LT_HIDE], lt_condition([0]));
+
+        // Params are replaced before the truthiness check
+        lt_setvar('userlevel', 5);
+        $this->assertSame([true, LT_SHOW], lt_condition([':userlevel']));
+        $this->assertSame([false, LT_HIDE], lt_condition([':missing']));
+
+        // Hash conditions without a row are still deferred unchanged
+        $this->assertSame(['#0', LT_HIDE], lt_condition(['#0']));
     }
 
     public function test_malformed_conditions_fail_closed_and_log(): void

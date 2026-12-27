@@ -27,10 +27,10 @@ QUnit.module('condition()', () => {
         assert.equal(condition([1, '==', 2, LT_DISABLE]), LT_DISABLE);
     });
 
-    QUnit.test('single-element conditions diverge from PHP (characterisation)', assert => {
-        // PHP: a one-element condition ALWAYS yields hide, even when truthy.
-        // JS: the truthy case returns LT_SHOW. The same block configuration
-        // therefore behaves differently depending on where it is evaluated.
+    QUnit.test('single-element conditions show when truthy (parity with PHP)', assert => {
+        // [expr] means "show if truthy, hide otherwise" on both sides. PHP
+        // used to append LT_HIDE unconditionally, so even a truthy element
+        // yielded hide; it now matches the behaviour pinned here.
         assert.equal(condition([true]), LT_SHOW);
         assert.equal(condition([false]), LT_HIDE);
     });
