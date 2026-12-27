@@ -25,6 +25,16 @@ final class LtQueryFunctionsTest extends LtDatabaseTestCase
         $this->assertSame([[1]], $ret['rows']);
     }
 
+    public function test_query_binds_explicit_null_params_as_sql_null(): void
+    {
+        // End-to-end pin for the PARAM_NULL branch: an explicit null filters
+        // as SQL NULL instead of falling through to the session or throwing.
+        $ret = lt_query('SELECT :maybe IS NULL', 0, ['maybe' => null]);
+        $this->assertSame([[1]], $ret['rows']);
+        $ret = lt_query('SELECT :maybe IS NULL', 0, ['maybe' => 'set']);
+        $this->assertSame([[0]], $ret['rows']);
+    }
+
     public function test_query_falls_back_to_session_variables_for_params(): void
     {
         lt_setvar('u', 'admin');

@@ -507,7 +507,11 @@ function lt_replace_params($str, $strict = FALSE) {
 function lt_bind_params($stmt, $query, $params = []) {
   if (!preg_match_all("/[ (,]:([a-z_]+)/", $query, $matches)) return;
   foreach ($matches[1] as $param) {
-    if (isset($params[$param])) $value = $params[$param];
+    // array_key_exists, not isset(): an explicit null binds as SQL NULL.
+    // Session variables keep isset() semantics — lt_setvar('x', null)
+    // unsets (the library's idiom for clearing variables), so a null
+    // cannot hide in the session.
+    if (array_key_exists($param, $params)) $value = $params[$param];
     elseif (lt_isvar($param)) $value = lt_getvar($param);
     else throw new Exception("Undefined libtables variable '$param' used in query");
     if (is_bool($value)) $stmt->bindValue(":$param", $value, PDO::PARAM_BOOL);

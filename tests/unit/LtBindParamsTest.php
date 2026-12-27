@@ -61,16 +61,22 @@ final class LtBindParamsTest extends LtUnitTestCase
         );
     }
 
-    public function test_null_values_cannot_be_bound_at_all(): void
+    public function test_null_params_bind_as_sql_null(): void
     {
-        // Dead code, pinned: lt_bind_params() contains a PDO::PARAM_NULL
-        // branch, but it is unreachable — the isset() guards reject null
-        // values both in the explicit $params array (isset(null) === false)
-        // and in the session (lt_isvar() uses isset() too), so the variable
-        // is reported as undefined before the type check is reached.
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage("Undefined libtables variable 'nothing' used in query");
+        // The PDO::PARAM_NULL branch is reachable for explicit params: the
+        // array_key_exists guard accepts null values where isset() used to
+        // reject them (the documented "nulls cannot be bound at all" bug).
         lt_bind_params($this->statement(), 'WHERE b = :nothing', ['nothing' => null]);
+        $this->assertSame([[':nothing', null, PDO::PARAM_NULL]], $this->bound);
+    }
+
+    public function test_an_explicit_null_takes_precedence_over_the_session(): void
+    {
+        // array_key_exists means a present-but-null entry still wins over
+        // the session fallback instead of silently falling through to it.
+        lt_setvar('alpha', 'session');
+        lt_bind_params($this->statement(), 'WHERE a = :alpha', ['alpha' => null]);
+        $this->assertSame([[':alpha', null, PDO::PARAM_NULL]], $this->bound);
     }
 
     public function test_throws_for_undefined_variables(): void

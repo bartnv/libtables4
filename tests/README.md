@@ -146,10 +146,13 @@ friends even when the return value is the thing under test).
     uppercase names are never replaced.
   - `lt_tables_from_query()` keeps the comma in comma-separated table lists
     and the closing parenthesis of subqueries (`account)`).
-  - **Null values cannot be bound at all**: `lt_bind_params()` contains a
-    `PDO::PARAM_NULL` branch, but it is unreachable — `isset()` guards
-    reject nulls both in the explicit `$params` array and in the session
-    (`lt_isvar()`). `lt_setvar('x', null)` unsets instead of storing.
+  - **Null values bind via explicit `$params` only**: `lt_bind_params()`
+    uses `array_key_exists`, so an explicit null reaches the
+    `PDO::PARAM_NULL` branch (previously unreachable — `isset()` rejected
+    nulls, making nulls unbindable at all). Session variables still cannot
+    hold null: `lt_setvar('x', null)` unsets — the library's idiom for
+    clearing variables, relied on by the `lt_id`/`lt_val` lifecycle and the
+    logout path — so `lt_isvar()`/`lt_getvar()` keep isset() semantics.
   - **`get_selectoptions()` loses named-placeholder results**: it binds
     session variables via `lt_bind_params()` but then calls
     `execute($params)` with an empty array, and pdo_sqlite discards

@@ -92,10 +92,11 @@ final class LtSessionVarsTest extends LtUnitTestCase
 
     public function test_session_variables_holding_null_count_as_unset(): void
     {
-        // isset() semantics: a null-valued session variable is treated as
-        // unset everywhere (lt_isvar, lt_getvar, lt_bind_params). Combined
-        // with the isset() guard on explicit $params in lt_bind_params(),
-        // this makes null values unbindable — see LtBindParamsTest.
+        // isset() semantics, kept deliberately: lt_setvar('x', null) is the
+        // library's idiom for clearing a variable (the lt_id/lt_val lifecycle
+        // in the API and the logout path both rely on it), so a null cannot
+        // hide in the session. SQL NULL is passed via explicit $params —
+        // lt_bind_params() binds those as PDO::PARAM_NULL.
         $_SESSION['ghost'] = null;
         $this->assertFalse(lt_isvar('ghost'));
         $this->expectException(Exception::class);
