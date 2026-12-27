@@ -475,7 +475,13 @@ function lt_replace_hashes($str, $row) {
   if (empty($row) || !is_string($str)) return $str;
   if (strpos($str, '#') !== FALSE) {
     $str = str_replace('#id', $row[0], $str);
-    for ($i = count($row)-1; $i >= 0; $i--) $str = str_replace('#' . $i, $row[$i], $str);
+    // The (?!\d) lookahead keeps '#' . $i from matching inside a longer
+    // placeholder such as '#10' when the row has fewer columns than that
+    // index: the placeholder is left as-is instead of being mangled.
+    for ($i = count($row)-1; $i >= 0; $i--) {
+      $str = preg_replace_callback('/#' . $i . '(?!\d)/',
+        function () use ($row, $i) { return (string)($row[$i] ?? ''); }, $str);
+    }
   }
   return $str;
 }

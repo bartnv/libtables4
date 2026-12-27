@@ -712,7 +712,10 @@ function replaceHashes(str, row, returntype = false) {
       let content;
       if (row[c] === null) content = '';
       else content = String(row[c]).replace('#', '\0');
-      str = str.replace(new RegExp('#'+c, 'g'), content);
+      // The (?!\d) lookahead keeps '#'+c from matching inside a longer
+      // placeholder such as '#10' when the row has fewer columns than that
+      // index (parity with lt_replace_hashes() in libtables.php).
+      str = str.replace(new RegExp('#'+c+'(?!\\d)', 'g'), content);
     }
   }
   return str.replace('\0', '#');
