@@ -233,9 +233,8 @@ Covered so far (`tests/js/unit/`):
 
 * `helpers.js` — `escape`, `tr`, `generateId`, `replaceHashes`/
   `replaceHashesTable`, including cross-language parity checks against the
-  PHP pins and documented divergences (regex
-  delimiter syntax, the `arrayCondition` right-hand-side bug, the
-  `console.err` typo).
+  PHP pins and documented divergences (the `arrayCondition` right-hand-side
+  bug, the `console.err` typo).
 * `conditions.js` — `condition`/`arrayCondition` semantics and divergences.
 * `filters.js` — `isFiltered` (regex + comparison-prefix filters) and
   `sortOnColumn` (null ordering, strict ties, string vs numeric compare).

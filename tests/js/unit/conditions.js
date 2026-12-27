@@ -56,11 +56,10 @@ QUnit.module('arrayCondition()', () => {
         assert.false(arrayCondition([1, '==', 2]));
     });
 
-    QUnit.test('regex operators take bare patterns (divergence from PHP)', assert => {
-        // JS compiles the whole right-hand side as a RegExp. PHP uses
-        // preg_match with /delimiter/ syntax, so a condition written as
-        // '/b/' matches in PHP but not here. Blocks must be written for the
-        // side that evaluates them.
+    QUnit.test('regex operators take bare patterns (parity with PHP)', assert => {
+        // Both sides compile the right-hand side as a bare JS-style pattern;
+        // PHP wraps it (escaping any '/') before preg_match, so delimited
+        // patterns like '/b/' match the literal string on both sides.
         assert.true(arrayCondition(['abc', 'regex', 'b']));
         assert.false(arrayCondition(['abc', 'regex', '/b/']));
         assert.true(arrayCondition(['abc', '!regex', 'z']));

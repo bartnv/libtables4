@@ -463,11 +463,15 @@ function lt_condition_array($condition, $row = null) {
     case '>=': return ($left >= $right);
     case '>': return ($left > $right);
     case 'regex':
-      $res = preg_match($right, $left);
+      // Patterns are JS-style bare regexes: they are wrapped in preg
+      // delimiters (escaping any '/') so the same pattern can be evaluated
+      // clientside and here. Delimited patterns like '/b/' therefore match
+      // the literal string '/b/'.
+      $res = preg_match('/' . str_replace('/', '\/', $right) . '/', $left);
       if ($res === FALSE) error_log('Invalid regex in rowaction condition');
       return $res;
     case '!regex':
-      $res = preg_match($right, $left);
+      $res = preg_match('/' . str_replace('/', '\/', $right) . '/', $left);
       if ($res === FALSE) error_log('Invalid regex in rowaction condition');
       return ($res === 0);
     default: error_log('Invalid comparison in rowaction condition');

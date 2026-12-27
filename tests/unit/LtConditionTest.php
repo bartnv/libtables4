@@ -47,17 +47,26 @@ final class LtConditionTest extends LtUnitTestCase
 
     public function test_regex_operators(): void
     {
-        $this->assertSame([true, LT_SHOW], lt_condition(['abc', 'regex', '/b/', LT_HIDE]));
-        $this->assertSame([false, LT_HIDE], lt_condition(['abc', '!regex', '/b/', LT_HIDE]));
-        $this->assertSame([true, LT_SHOW], lt_condition(['abc', '!regex', '/z/', LT_HIDE]));
+        // Patterns are JS-style bare regexes: lt_condition_array() wraps them
+        // in preg delimiters (escaping any '/') so the same pattern works
+        // clientside and here. A legacy delimited pattern like '/b/' now
+        // matches the literal string '/b/'.
+        $this->assertSame([true, LT_SHOW], lt_condition(['abc', 'regex', 'b', LT_HIDE]));
+        $this->assertSame([false, LT_HIDE], lt_condition(['abc', '!regex', 'b', LT_HIDE]));
+        $this->assertSame([true, LT_SHOW], lt_condition(['abc', '!regex', 'z', LT_HIDE]));
+
+        // Slashes inside the pattern are escaped, not treated as delimiters
+        $this->assertSame([true, LT_SHOW], lt_condition(['a/b', 'regex', 'a/b', LT_HIDE]));
+        $this->assertSame([true, LT_SHOW], lt_condition(['/b/', 'regex', '/b/', LT_HIDE]));
+        $this->assertSame([false, LT_HIDE], lt_condition(['abc', 'regex', '/b/', LT_HIDE]));
     }
 
     public function test_invalid_regexes_fail_closed(): void
     {
         $this->startErrorCapture();
-        // The invalid regex also makes preg_match() emit a PHP warning; it
-        // is silenced while the fail-closed behaviour is pinned.
-        $ret = $this->silenceDiagnostics(fn () => lt_condition(['abc', 'regex', '/[/', LT_HIDE]));
+        // The bare pattern '[' becomes '/[/' and makes preg_match() emit a
+        // PHP warning on its way to the fail-closed result; silenced here.
+        $ret = $this->silenceDiagnostics(fn () => lt_condition(['abc', 'regex', '[', LT_HIDE]));
         $this->assertSame([false, LT_HIDE], $ret);
         $this->assertSuppressedDiagnostic('preg_match(): Compilation failed');
         $this->assertStringContainsString('Invalid regex', $this->errorLogContents());
