@@ -90,18 +90,49 @@ final class LtApiMutationsTest extends LtApiTestCase
         $this->assertSame('10', $session['level:testtab']);
     }
 
-    public function test_row_action_conditions_call_a_missing_helper(): void
+    public function test_row_action_conditions_are_evaluated_serverside(): void
     {
-        // Documents a defect: arrayCondition() only exists in libtables.js;
-        // server-side action conditions crash the request.
+        // arrayCondition() exists only in libtables.js; the server-side
+        // re-check uses lt_condition_array(). Action 1's condition (#3 > 0)
+        // holds for account 1 (userlevel 10), so the action runs.
         $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'row', 'action' => 1, 'row' => 1]);
-        $this->assertFatalExit($result, 'arrayCondition');
+        $this->assertArrayNotHasKey('usererror', $result['json']);
+        $this->assertSame('never', $this->api->db()->query('SELECT username FROM account WHERE id = 1')->fetchColumn());
+    }
+
+    public function test_failing_row_action_conditions_return_usererror(): void
+    {
+        // The action's condition[3] is delivered as the usererror message and
+        // the runsql is not executed.
+        $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'row', 'action' => 2, 'row' => 1]);
+        $this->assertSame('userlevel too low', $result['json']['usererror']);
+        $this->assertSame('admin', $this->api->db()->query('SELECT username FROM account WHERE id = 1')->fetchColumn());
+    }
+
+    public function test_row_action_regex_conditions_use_bare_patterns(): void
+    {
+        // Parity with the clientside arrayCondition(): the pattern is a bare
+        // JS-style regex, wrapped (with '/' escaped) before preg_match.
+        $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'row', 'action' => 3, 'row' => 1]);
+        $this->assertArrayNotHasKey('usererror', $result['json']);
+        $this->assertSame('regex-hit', $this->api->db()->query('SELECT realname FROM account WHERE id = 1')->fetchColumn());
     }
 
     public function test_table_actions_run_sql_and_return_the_output(): void
     {
         $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'table']);
         $this->assertSame([], $result['json']['row']);
+        $this->assertSame('table-ok', $result['json']['output']);
+    }
+
+    public function test_table_action_conditions_evaluate_without_row_data(): void
+    {
+        // The table action's condition is checked with $ret['row'] = [], so
+        // #N placeholders are not expanded and :params are not substituted:
+        // only conditions on constant values behave sensibly. The constant
+        // condition in the fixture passes and the action runs.
+        $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'table']);
+        $this->assertArrayNotHasKey('usererror', $result['json']);
         $this->assertSame('table-ok', $result['json']['output']);
     }
 

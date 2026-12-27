@@ -176,8 +176,10 @@ friends even when the return value is the thing under test).
     `LtSchemaIntrospectionTest::test_prepare_options_tableaction_sqlcondition_calls_a_missing_helper()`.
   - `error_rewrite` is never applied: `fatalerr()` reads `$lt_settings`
     without declaring it global (`LtApiContractTest`).
-  - Row/table action conditions crash the API: `arrayCondition()` exists
-    only in libtables.js (`LtApiMutationsTest`).
+  - Row/table action conditions are re-checked server-side with
+    `lt_condition_array()` (`LtApiMutationsTest`); table-action conditions are
+    evaluated with an empty row, so only constant conditions behave sensibly
+    there.
   - Soft deletes (`delete.update`) are a silent no-op that reports success:
     the UPDATE statement's PK column reference is never evaluated because
     the concatenation quotes sit inside a double-quoted string

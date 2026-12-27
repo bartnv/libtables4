@@ -24,6 +24,13 @@ options:
     - text: broken-condition
       condition: ["#3", ">", 0]
       runsql: "UPDATE account SET username = 'never' WHERE id = #0"
+    - text: blocked-condition
+      condition: ["#3", ">", 100, "userlevel too low"]
+      runsql: "UPDATE account SET username = 'never-blocked' WHERE id = #0"
+    - text: regex-condition
+      condition: ["#1", "regex", "adm"]
+      runsql: "UPDATE account SET realname = 'regex-hit' WHERE id = #0"
   tableaction:
     text: touch
+    condition: ["a", "==", "a"]
     runsql: "SELECT 'table-ok'"

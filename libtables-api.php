@@ -646,7 +646,7 @@ switch ($_GET['mode']) {
     else fatalerr('Invalid type in mode action');
 
     if (!empty($action['condition'])) {
-      if (!arrayCondition($action['condition'], $ret['row'])) {
+      if (!lt_condition_array($action['condition'], $ret['row'])) {
         if (!empty($action['condition'][3])) $ret['usererror'] = $action['condition'][3];
         else $ret['usererror'] = 'Action currently not available';
         break;
