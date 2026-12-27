@@ -1,0 +1,10 @@
+---
+type: table
+tag: params
+title: Params
+query: SELECT id, username, realname, userlevel, active FROM account WHERE active = true
+options:
+  tableaction:
+    text: check
+    condition: [":lt_param1", "==", ":userlevel", "parameter does not match"]
+    runsql: "SELECT 'param-ok'"

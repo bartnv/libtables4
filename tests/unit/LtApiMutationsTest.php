@@ -128,12 +128,42 @@ final class LtApiMutationsTest extends LtApiTestCase
     public function test_table_action_conditions_evaluate_without_row_data(): void
     {
         // The table action's condition is checked with $ret['row'] = [], so
-        // #N placeholders are not expanded and :params are not substituted:
-        // only conditions on constant values behave sensibly. The constant
+        // #N placeholders are not expanded — only conditions on constant
+        // values behave sensibly without :placeholders. The constant
         // condition in the fixture passes and the action runs.
         $result = $this->api->call('action', ['src' => 'apit:accounts'], ['type' => 'table']);
         $this->assertArrayNotHasKey('usererror', $result['json']);
         $this->assertSame('table-ok', $result['json']['output']);
+    }
+
+    public function test_table_action_conditions_substitute_params(): void
+    {
+        // :lt_paramN comes from the base64 addparam payload, other :names
+        // from the session. Both are substituted strictly before the
+        // condition is evaluated.
+        $result = $this->api->call('action', ['src' => 'apiparam:params'], ['type' => 'table', 'params' => base64_encode(json_encode(['admin']))],
+            ['session' => ['userlevel' => 'admin']]);
+        $this->assertArrayNotHasKey('usererror', $result['json']);
+        $this->assertSame('param-ok', $result['json']['output']);
+    }
+
+    public function test_table_action_condition_params_are_strict(): void
+    {
+        // A mismatching parameter denies the action with the configured
+        // condition[3] message, and the runsql does not run.
+        $result = $this->api->call('action', ['src' => 'apiparam:params'], ['type' => 'table', 'params' => base64_encode(json_encode(['nope']))],
+            ['session' => ['userlevel' => 'admin']]);
+        $this->assertSame('parameter does not match', $result['json']['usererror']);
+        $this->assertArrayNotHasKey('output', $result['json']);
+    }
+
+    public function test_table_action_conditions_fail_closed_without_params(): void
+    {
+        // Unknown :names become the empty string (strict substitution), so a
+        // missing addparam payload denies the action instead of passing.
+        $result = $this->api->call('action', ['src' => 'apiparam:params'], ['type' => 'table'],
+            ['session' => ['userlevel' => 'admin']]);
+        $this->assertSame('parameter does not match', $result['json']['usererror']);
     }
 
     public function test_select_toggles_a_link_table_entry(): void

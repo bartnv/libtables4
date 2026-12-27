@@ -627,6 +627,20 @@ switch ($_GET['mode']) {
           lt_setvar('lt_param' . $count, $param, true);
         }
       }
+      // Table actions run without row data: lt_condition_array() only
+      // expands #N hashes, so the :placeholders in the condition operands
+      // are substituted here, strictly (unknown names become ''). Note that
+      // lt_paramN cannot go through lt_replace_params(), whose param names
+      // stop at the first digit — hence the single pass below, which also
+      // never rescans substituted values (values containing " :x" survive).
+      if (!empty($action['condition'])) {
+        foreach ([ 0, 2 ] as $i) {
+          if (isset($action['condition'][$i]) && is_string($action['condition'][$i])) {
+            $action['condition'][$i] = preg_replace_callback('/(^| ):([a-z_]+\d*)/',
+              fn ($m) => $m[1] . (string)lt_getvar($m[2], ''), $action['condition'][$i]);
+          }
+        }
+      }
     }
     else if ($_POST['type'] == 'row') {
       if (empty($table['options']['rowaction'])) fatalerr('No actions defined in block ' . $_GET['src']);

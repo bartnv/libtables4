@@ -178,8 +178,10 @@ friends even when the return value is the thing under test).
     without declaring it global (`LtApiContractTest`).
   - Row/table action conditions are re-checked server-side with
     `lt_condition_array()` (`LtApiMutationsTest`); table-action conditions are
-    evaluated with an empty row, so only constant conditions behave sensibly
-    there.
+    evaluated with an empty row (no `#N` expansion), but their operands get
+    strict `:placeholder` substitution — including `:lt_paramN` from the
+    addparam payload, which the generic `:name` syntax cannot express because
+    names stop at the first digit.
   - Soft deletes (`delete.update`) are a silent no-op that reports success:
     the UPDATE statement's PK column reference is never evaluated because
     the concatenation quotes sit inside a double-quoted string
