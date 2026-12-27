@@ -96,28 +96,42 @@ final class LtSchemaIntrospectionTest extends LtDatabaseTestCase
         $this->assertArrayHasKey('error', get_selectoptions('SELECT nope'));
     }
 
-    public function test_get_selectoptions_named_params_are_silently_lost(): void
+    public function test_get_selectoptions_binds_session_variables(): void
     {
-        // Documents an interaction bug: lt_bind_params() binds named
-        // placeholders from session variables, but execute($params) is
-        // called with the (default empty) $params array, and drivers discard
-        // previously bound values when execute() is given an array. The
-        // manifestation differs per engine: sqlite runs the query with an
-        // unbound placeholder and returns no rows, while PostgreSQL/MySQL
-        // reject the unbound parameter — the response carries an error
-        // instead of items.
+        // Previously lost: lt_bind_params() bound the session variable, but
+        // execute($params) was called with an empty array, and drivers
+        // discard previously bound values when execute() receives one.
         lt_setvar('u', 'admin');
         $ret = get_selectoptions('SELECT id FROM account WHERE username = :u');
-        if ($this->engine === 'sqlite') {
-            $this->assertSame([], $ret['items']);
-        } else {
-            $this->assertArrayHasKey('error', $ret);
-            $this->assertArrayNotHasKey('items', $ret);
-        }
+        $this->assertSame([[1]], $ret['items']);
+    }
 
-        // Queries without named placeholders work normally
-        $ret = get_selectoptions('SELECT id, username FROM account ORDER BY id');
-        $this->assertSame([[1, 'admin']], $ret['items']);
+    public function test_get_selectoptions_binds_explicit_named_params(): void
+    {
+        // Explicit named params work too, and take precedence over session
+        // variables (lt_bind_params() is given the full $params array).
+        lt_setvar('u', 'other');
+        $ret = get_selectoptions('SELECT id FROM account WHERE username = :u', ['u' => 'admin']);
+        $this->assertSame([[1]], $ret['items']);
+    }
+
+    public function test_get_selectoptions_binds_positional_params(): void
+    {
+        // The editsearch mode passes a single positional value for a ?
+        // placeholder; it is bound at index 1 and execute() runs without an
+        // array so the binding survives.
+        $ret = get_selectoptions('SELECT id FROM account WHERE username LIKE ?', ['%dmi%']);
+        $this->assertSame([[1]], $ret['items']);
+    }
+
+    public function test_get_selectoptions_reports_undefined_named_params(): void
+    {
+        // Fail-closed: a named placeholder without a session variable (and
+        // without an explicit param) still reports an error instead of
+        // returning silently empty results.
+        $ret = get_selectoptions('SELECT id FROM account WHERE username = :u');
+        $this->assertArrayHasKey('error', $ret);
+        $this->assertArrayNotHasKey('items', $ret);
     }
 
     public function test_prepare_options_normalises_edit_targets(): void

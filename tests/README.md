@@ -153,11 +153,13 @@ friends even when the return value is the thing under test).
     hold null: `lt_setvar('x', null)` unsets — the library's idiom for
     clearing variables, relied on by the `lt_id`/`lt_val` lifecycle and the
     logout path — so `lt_isvar()`/`lt_getvar()` keep isset() semantics.
-  - **`get_selectoptions()` loses named-placeholder results**: it binds
-    session variables via `lt_bind_params()` but then calls
-    `execute($params)` with an empty array, and pdo_sqlite discards
-    previously bound values when `execute()` receives an array — so
-    select-option queries with `:params` silently return nothing.
+  - **`get_selectoptions()` placeholders bind correctly now**: named
+    placeholders (session variables and explicit `$params` entries) are bound
+    via `lt_bind_params()`, list-shaped `$params` are bound positionally for
+    `?` placeholders (the `editsearch` mode), and `execute()` runs without an
+    array — previously `execute($params)` was called with an empty array and
+    pdo_sqlite discarded the already-bound values, so `:param` queries
+    silently returned nothing.
   - **`prepare_options()` marks unresolvable edit targets as required**
     (fail-open when `lt_col_nullable()` cannot resolve the column).
   - `prepare_options()` strips `phpfunction`/`sqlfunction` before options

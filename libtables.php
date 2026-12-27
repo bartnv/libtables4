@@ -191,11 +191,19 @@ function get_selectoptions($query, $params = []) {
     $ret['error'] = $dbh->errorInfo()[2];
     return $ret;
   }
-  try { lt_bind_params($res, $query); } catch (Exception $e) {
+  try { lt_bind_params($res, $query, $params); } catch (Exception $e) {
     $ret['error'] = $e->getMessage();
     return $ret;
   }
-  if (!$res->execute($params)) {
+  // List-shaped $params are positional values for ? placeholders (the
+  // editsearch mode passes one); named $params entries were already bound
+  // by lt_bind_params(). execute() must be called without an array: drivers
+  // discard previously bound values when execute() receives one, which used
+  // to silently drop the session-bound named placeholders.
+  if (array_is_list($params) && $params) {
+    foreach ($params as $i => $value) $res->bindValue($i + 1, $value);
+  }
+  if (!$res->execute()) {
     $ret['error'] = $res->errorInfo()[2];
     return $ret;
   }

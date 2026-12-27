@@ -121,6 +121,16 @@ final class LtApiContractTest extends LtApiTestCase
         );
     }
 
+    public function test_selectbox_binds_session_variables_in_the_query(): void
+    {
+        // End-to-end pin for the get_selectoptions() placeholder fix: named
+        // placeholders in select-option queries bind from the session
+        // instead of silently returning nothing.
+        $result = $this->api->call('selectbox', ['src' => 'apieditsearch:t'], ['col' => 2],
+            ['session' => ['searchvar' => 'admin']]);
+        $this->assertEquals([[1, 'admin']], $result['json']['items']);
+    }
+
     public function test_editsearch_returns_matching_options(): void
     {
         $result = $this->api->call('editsearch', ['src' => 'apieditsearch:t'], ['col' => 1, 'value' => 'admin']);
