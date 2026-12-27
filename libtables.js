@@ -1691,7 +1691,7 @@ function arrayCondition(condition, row = null) {
   let right = condition[2];
   if (row !== null) {
     if ((typeof left == 'string') && (left.indexOf('#') > -1)) left = replaceHashes(left, row, true);
-    if ((typeof right == 'string') && (right.indexOf('#') > -1)) right = replaceHashes(left, row, true);
+    if ((typeof right == 'string') && (right.indexOf('#') > -1)) right = replaceHashes(right, row, true);
   }
   switch (condition[1]) {
     case '==': return (left == right);
