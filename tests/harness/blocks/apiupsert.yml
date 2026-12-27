@@ -1,0 +1,8 @@
+---
+type: table
+tag: t
+title: Upsert
+query: SELECT id, value FROM prefs
+options:
+  edit:
+    1: { target: prefs.value, upsert: true }

@@ -1,0 +1,58 @@
+QUnit 2.20.1; Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0
+
+114 tests completed in 86 milliseconds, with 4 failed, 0 skipped, and 0 todo.
+307 assertions of 312 passed, 5 failed.
+Rerun 4 failed tests
+
+    doAction(): table actions post type=table and force a refresh (2, 0, 2)Rerun1 ms
+        failed@ 1 ms
+        Expected: 	
+
+        2
+
+        Result: 	
+
+        3
+
+        Diff: 	
+
+        +1
+
+        Source: 	
+
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:254:16
+
+        Died on test #2: can't access property "type", ajaxCalls()[0].data is undefined
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:248:11@ 1 ms
+        Source: 	
+
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:255:22
+
+    Source: @https://libtables.org/lt4/tests/js/unit/interactions.js:248:11
+    doAction(): an addparam is base64-encoded into the params field (1, 0, 1)Rerun1 ms
+        Died on test #1: can't access property "params", ajaxCalls()[0].data is undefined
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:260:11@ 1 ms
+        Source: 	
+
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:266:22
+
+    doAction(): row actions post the action id and row id (with a duplicated tab parameter) (1, 0, 1)Rerun1 ms
+        Died on test #1: can't access property "type", ajaxCalls()[0].data is undefined
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:269:11@ 0 ms
+        Source: 	
+
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:275:22
+
+    doSearch(): targets containing a colon cannot be refreshed (characterisation) (1, 2, 3)Rerun1 ms
+        failed@ 0 ms
+        Expected: 	
+
+        undefined
+
+        Message: 	Diff suppressed as the expected and actual results have an equivalent serialization
+        Source: 	
+
+        @https://libtables.org/lt4/tests/js/unit/interactions.js:419:16
+
+        okay@ 0 ms
+        okay@ 0 ms

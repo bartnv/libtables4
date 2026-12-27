@@ -1,0 +1,44 @@
+QUnit 2.20.1; Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0
+
+50 tests completed in 30 milliseconds, with 2 failed, 0 skipped, and 0 todo.
+107 assertions of 109 passed, 2 failed.
+Rerun 2 failed tests
+
+    escape(): escapes angle brackets and quotes (1, 1, 2)Rerun2 ms
+        failed@ 2 ms
+        Expected:
+
+        "&lt;a &quot;b&gt;"
+
+        Result:
+
+        "&lt;a &quot;b&quot;>"
+
+        Diff:
+
+        "&lt;a &quot;b&gquot;>"
+
+        Source:
+
+        @https://libtables.org/lt4/tests/js/unit/helpers.js:28:16
+
+        okay@ 2 ms
+
+    Source: @https://libtables.org/lt4/tests/js/unit/helpers.js:27:11
+    generateId(): maps only the first + to - (characterisation) (1, 0, 1)Rerun0 ms
+        failed@ 0 ms
+        Expected:
+
+        "-+++"
+
+        Result:
+
+        "KysrKw=="
+
+        Diff:
+
+        "-+++KysrKw=="
+
+        Source:
+
+        @https://libtables.org/lt4/tests/js/unit/helpers.js:85:20

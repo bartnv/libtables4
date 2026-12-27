@@ -1,0 +1,11 @@
+---
+type: table
+tag: t
+title: Deactivatable
+query: SELECT id, username FROM account WHERE active = true
+options:
+  delete:
+    table: account
+    update:
+      column: active
+      value: 0

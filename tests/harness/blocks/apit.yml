@@ -1,0 +1,29 @@
+---
+type: table
+tag: accounts
+title: Accounts
+query: SELECT id, username, realname, userlevel, active FROM account WHERE active = true
+options:
+  edit:
+    1: account.username
+    2: account.realname
+    3: { target: account.userlevel, query: "SELECT 0 AS id, 'standard' AS name UNION ALL SELECT 10, 'admin'" }
+    4: { target: account.active, type: checkbox, truevalue: "yes", falsevalue: "no" }
+    5: { target: account.userlevel, sqlfunction: "userlevel + ?" }
+    6: { target: account.realname, phpfunction: "strtoupper(?)" }
+    7: account.password
+  insert:
+    include: edit
+  delete:
+    table: account
+  rowaction:
+    - text: rename
+      runsql: "UPDATE account SET username = 'renamed' WHERE id = #0"
+      setvar:
+        level: "#3"
+    - text: broken-condition
+      condition: ["#3", ">", 0]
+      runsql: "UPDATE account SET username = 'never' WHERE id = #0"
+  tableaction:
+    text: touch
+    runsql: "SELECT 'table-ok'"

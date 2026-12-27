@@ -1,0 +1,11 @@
+---
+type: table
+tag: t
+title: Edit search
+query: SELECT id, username FROM account
+options:
+  edit:
+    1:
+      target: account.username
+      type: search
+      query: "SELECT id, username FROM account WHERE username LIKE ?"

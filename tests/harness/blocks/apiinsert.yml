@@ -1,0 +1,17 @@
+---
+type: table
+tag: t
+title: Inserts
+query: SELECT id, username, password, active FROM account
+options:
+  edit:
+    1: account.username
+    2: account.password
+    3: account.realname
+  insert:
+    include: edit
+    hidden:
+      - target: account.active
+        value: 1
+    onconflict:
+      account: "ON CONFLICT(username) DO UPDATE SET password = #password"

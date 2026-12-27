@@ -1,0 +1,26 @@
+---
+type: search
+tag: find
+options:
+  target: result
+  fields:
+    - name: username
+      label: Username
+      column: username
+      comparison: "= :username"
+    - name: level
+      label: Level
+      column: userlevel
+      fullmatch: true
+    - name: levelchoice
+      label: Level choice
+      query: "SELECT userlevel, username FROM account WHERE userlevel = :lvl"
+      depends: [lvl]
+    - name: realname
+      label: Realname
+      column: realname
+---
+type: table
+tag: result
+title: Results
+query: SELECT id, username FROM account WHERE FALSE

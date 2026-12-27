@@ -1,0 +1,140 @@
+QUnit 2.20.1; Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0
+
+89 tests completed in 54 milliseconds, with 10 failed, 0 skipped, and 0 todo.
+202 assertions of 212 passed, 10 failed.
+Rerun 10 failed tests
+
+    renderTbody(): renders rows with hidden id column and escaped cells (1, 9, 10)Rerun1 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        okay@ 0 ms
+        failed@ 0 ms
+        Expected:
+
+        "bob&lt;b>"
+
+        Result:
+
+        "bob&lt;b&gt;"
+
+        Diff:
+
+        "bob&lt;b>&gt;"
+
+        Source:
+
+        @https://libtables.org/lt4/tests/js/unit/render.js:29:16
+
+        okay@ 0 ms
+
+    Source: @https://libtables.org/lt4/tests/js/unit/render.js:12:11
+    renderHeaders(): pagination adds the page navigation row (1, 2, 3)Rerun0 ms
+        failed@ 0 ms
+        Expected:
+
+        1
+
+        Result:
+
+        0
+
+        Diff:
+
+        -1
+
+        Source:
+
+        @https://libtables.org/lt4/tests/js/unit/render.js:116:16
+
+        okay@ 0 ms
+        okay@ 0 ms
+    loadTable(): requests gettable and renders the response (1, 0, 1)Rerun2 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:58:11@ 2 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        @https://libtables.org/lt4/tests/js/unit/transport.js:61:18
+
+    loadTable(): server errors render a generic message without leaking details (1, 0, 1)Rerun0 ms
+        Died on test #1: this.empty is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:77:11@ 0 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:527:16
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        @https://libtables.org/lt4/tests/js/unit/transport.js:81:18
+
+    refreshTable(): posts the current checksum and reacts to nochange (1, 0, 1)Rerun1 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:116:11@ 1 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:117:27
+
+    refreshTable(): applies changed rows through updateTable (1, 0, 1)Rerun0 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:130:11@ 0 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:131:27
+
+    refreshTable(): reloads the table when the column count changes (1, 0, 1)Rerun0 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:157:11@ 0 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:158:32
+
+    refreshTable(): skips when autorefresh is disabled (1, 0, 1)Rerun0 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:177:11@ 0 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:178:27
+
+    refreshTable(): skips while another request is in progress (1, 0, 1)Rerun0 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:185:11@ 0 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:186:27
+
+    refreshTable(): reports server errors without touching the DOM (1, 0, 1)Rerun1 ms
+        Died on test #1: this.data is not a function
+        @https://libtables.org/lt4/tests/js/unit/transport.js:194:11@ 1 ms
+        Source:
+
+        success@https://libtables.org/lt4/libtables.js:532:20
+        handler@https://libtables.org/lt4/tests/js/unit/transport.js:24:14
+        loadTable@https://libtables.org/lt4/libtables.js:520:7
+        renderedFixture@https://libtables.org/lt4/tests/js/unit/transport.js:112:18
+        @https://libtables.org/lt4/tests/js/unit/transport.js:195:27

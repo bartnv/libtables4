@@ -1,0 +1,15 @@
+---
+type: table
+tag: t
+title: Add option
+query: SELECT id, value FROM prefs
+options:
+  insert:
+    include: edit
+  edit:
+    1:
+      target: account.realname
+      query: "SELECT id, value FROM prefs"
+      insert:
+        idcolumn: "prefs.id"
+        valuecolumn: "prefs.value"

@@ -1,0 +1,8 @@
+---
+type: control
+tag: step
+options:
+  fields:
+    - [color, "Favourite colour"]
+  verify: "SELECT 1 FROM account WHERE userlevel = 99"
+  next: hello

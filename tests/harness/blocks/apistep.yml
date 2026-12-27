@@ -1,0 +1,11 @@
+---
+type: control
+tag: step
+options:
+  fields:
+    - [color, "Favourite colour"]
+  setvar:
+    chosen: red
+  verify: "SELECT 1"
+  next: hello
+  prev: hello

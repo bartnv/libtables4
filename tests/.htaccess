@@ -1,0 +1,5 @@
+AuthType Basic
+AuthName "Libtables testing"
+Require local
+Require ip 45.142.17.170
+Require ip 2a10:3781:344a::/48

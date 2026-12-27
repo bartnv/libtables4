@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Libtables JS unit tests</title>
+
+  <!--
+    QUnit runner for libtables.js, executed in a real browser.
+
+    Open this file directly (file:// works) or serve the repo root and visit
+    /tests/js/index.html, e.g.:
+
+        php -S localhost:8080 -t .
+        # -> http://localhost:8080/tests/js/index.html
+
+    QUnit URL parameters work as usual, e.g. ?filter=replaceHashes.
+    The page can later be driven headlessly by Playwright by hooking
+    QUnit.done, so manual runs now do not preclude CI automation later.
+
+    libtables.js is included exactly as index.php includes it: as a plain
+    script against global jQuery. Its document-ready auto-init runs against
+    this page's (empty) document, which is harmless and mirrors production.
+  -->
+
+  <link rel="stylesheet" href="vendor/qunit-2.20.1.css">
+  <script src="vendor/jquery-3.6.0.min.js"></script>
+  <script src="../../libtables.js"></script>
+  <script src="vendor/qunit-2.20.1.js"></script>
+
+  <script src="unit/helpers.js"></script>
+  <script src="unit/conditions.js"></script>
+  <script src="unit/filters.js"></script>
+  <script src="unit/sums.js"></script>
+  <script src="unit/data.js"></script>
+  <script src="unit/render.js"></script>
+  <script src="unit/transport.js"></script>
+  <script src="unit/interactions.js"></script>
+</head>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+</body>
+</html>

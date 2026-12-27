@@ -1,0 +1,10 @@
+---
+type: table
+tag: linked
+title: Select any
+query: SELECT id, username FROM account
+options:
+  selectany:
+    linktable: account_group
+    id: 1
+    fields: ["account_id", "group_id"]

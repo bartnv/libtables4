@@ -1,0 +1,5 @@
+---
+type: text
+tag: intro
+query: SELECT 'Hello from API text' AS msg
+format: "#0"

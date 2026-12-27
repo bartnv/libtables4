@@ -1,0 +1,15 @@
+---
+"plain string item"
+---
+type: text
+tag: intro
+query: SELECT 'Hello from meta block' AS msg
+format: "#0"
+---
+# A two-element condition that evaluates to SHOW: rendering must continue.
+condition: [true, 0]
+---
+type: table
+tag: accounts
+title: Accounts
+query: SELECT id, username FROM account WHERE active = true
