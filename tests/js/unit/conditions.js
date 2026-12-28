@@ -82,15 +82,13 @@ QUnit.module('arrayCondition()', () => {
         assert.false(arrayCondition(['#1', '==', 'admin'], ['admin', 'other']));
     });
 
-    QUnit.test('the right-hand side is replaced with the left value (bug)', assert => {
-        // Copy-paste bug: the right-hand side is replaced with `left` instead
-        // of `right`, so comparisons between two row columns compare the
-        // left value against itself.
-        // arrayCondition(['#0', '==', '#1'], ['a', 'b']) correctly compares
-        // 'a' == 'b' (false), but evaluates 'a' == 'a' (true):
-        assert.true(arrayCondition(['#0', '==', '#1'], ['a', 'b']));
-        // The inverse direction is unaffected only when both sides differ in
-        // the same way — with equal cells both implementations agree:
+    QUnit.test('replaces #placeholders on both sides (parity with PHP)', assert => {
+        // Both sides are replaced with their row values, so comparisons
+        // between two row columns compare the actual cells. (The right-hand
+        // side used to be replaced with the left value by mistake.)
+        assert.false(arrayCondition(['#0', '==', '#1'], ['a', 'b']));
         assert.true(arrayCondition(['#0', '==', '#1'], ['a', 'a']));
+        assert.false(arrayCondition(['#0', '<', '#1'], ['b', 'a']));
+        assert.true(arrayCondition(['#0', '<', '#1'], ['a', 'b']));
     });
 });

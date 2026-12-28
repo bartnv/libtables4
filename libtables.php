@@ -232,10 +232,18 @@ function prepare_options($options) {
       }
       if (!isset($edit['required'])) {
         list($table, $column) = explode('.', $edit['target']);
-        if (empty($table) || empty($column)) error_log('Libtables error: invalid target specification: ' . json_encode($edit));
-        if (!isset($tables[$table])) $tables[$table] = lt_col_nullable($table);
-        if (!isset($tables[$table][$column])) error_log("Libtables error: table $table column $column not found in nullable query");
-        if (!$tables[$table][$column]) $edit['required'] = true;
+        if (empty($table) || empty($column)) {
+          error_log('Libtables error: invalid target specification: ' . json_encode($edit));
+        }
+        else {
+          if (!isset($tables[$table])) $tables[$table] = lt_col_nullable($table);
+          // An unresolvable column is a misconfiguration: required-ness is
+          // not inferred from missing data, the diagnostic is the signal.
+          if (!isset($tables[$table][$column])) {
+            error_log("Libtables error: table $table column $column not found in nullable query");
+          }
+          elseif (!$tables[$table][$column]) $edit['required'] = true;
+        }
       }
     }
   }
@@ -257,10 +265,18 @@ function prepare_options($options) {
       }
       if (!isset($insert['required'])) {
         list($table, $column) = explode('.', $insert['target']);
-        if (empty($table) || empty($column)) error_log('Libtables error: invalid target specification: ' . json_encode($insert));
-        if (!isset($tables[$table])) $tables[$table] = lt_col_nullable($table);
-        if (!isset($tables[$table][$column])) error_log("Libtables error: table $table column $column not found in nullable query");
-        if (!$tables[$table][$column]) $insert['required'] = true;
+        if (empty($table) || empty($column)) {
+          error_log('Libtables error: invalid target specification: ' . json_encode($insert));
+        }
+        else {
+          if (!isset($tables[$table])) $tables[$table] = lt_col_nullable($table);
+          // An unresolvable column is a misconfiguration: required-ness is
+          // not inferred from missing data, the diagnostic is the signal.
+          if (!isset($tables[$table][$column])) {
+            error_log("Libtables error: table $table column $column not found in nullable query");
+          }
+          elseif (!$tables[$table][$column]) $insert['required'] = true;
+        }
       }
     }
   }

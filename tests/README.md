@@ -148,20 +148,15 @@ friends even when the return value is the thing under test).
     and the closing parenthesis of subqueries (`account)`).
   - **Null values bind via explicit `$params` only**: `lt_bind_params()`
     uses `array_key_exists`, so an explicit null reaches the
-    `PDO::PARAM_NULL` branch (previously unreachable — `isset()` rejected
-    nulls, making nulls unbindable at all). Session variables still cannot
-    hold null: `lt_setvar('x', null)` unsets — the library's idiom for
-    clearing variables, relied on by the `lt_id`/`lt_val` lifecycle and the
-    logout path — so `lt_isvar()`/`lt_getvar()` keep isset() semantics.
-  - **`get_selectoptions()` placeholders bind correctly now**: named
-    placeholders (session variables and explicit `$params` entries) are bound
-    via `lt_bind_params()`, list-shaped `$params` are bound positionally for
-    `?` placeholders (the `editsearch` mode), and `execute()` runs without an
-    array — previously `execute($params)` was called with an empty array and
-    pdo_sqlite discarded the already-bound values, so `:param` queries
-    silently returned nothing.
-  - **`prepare_options()` marks unresolvable edit targets as required**
-    (fail-open when `lt_col_nullable()` cannot resolve the column).
+    `PDO::PARAM_NULL` branch. Session variables still cannot hold null:
+    `lt_setvar('x', null)` unsets — the library's idiom for clearing
+    variables, relied on by the `lt_id`/`lt_val` lifecycle and the logout
+    path — so `lt_isvar()`/`lt_getvar()` keep isset() semantics.
+  - `prepare_options()` leaves unresolvable edit targets unconstrained:
+    when `lt_col_nullable()` cannot resolve the column (or the target lacks
+    the `table.column` shape), `required` is not inferred — the
+    misconfiguration is logged server-side instead
+    (`LtSchemaIntrospectionTest`).
   - `prepare_options()` strips `phpfunction`/`sqlfunction` before options
     reach the client.
   - **`lt_col_nullable()` means "required", not "nullable" — and the engines
@@ -242,8 +237,7 @@ Covered so far (`tests/js/unit/`):
 
 * `helpers.js` — `escape`, `tr`, `generateId`, `replaceHashes`/
   `replaceHashesTable`, including cross-language parity checks against the
-  PHP pins and documented divergences (the `arrayCondition` right-hand-side
-  bug, the `console.err` typo).
+  PHP pins and documented divergences (the `console.err` typo).
 * `conditions.js` — `condition`/`arrayCondition` semantics and divergences.
 * `filters.js` — `isFiltered` (regex + comparison-prefix filters) and
   `sortOnColumn` (null ordering, strict ties, string vs numeric compare).

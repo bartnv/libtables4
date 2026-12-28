@@ -171,15 +171,36 @@ final class LtSchemaIntrospectionTest extends LtDatabaseTestCase
         $this->assertSame(['target' => 'account.realname'], $options['insert'][2]);
     }
 
-    public function test_prepare_options_marks_unknown_targets_as_required(): void
+    public function test_prepare_options_leaves_unresolvable_targets_unconstrained(): void
     {
         $this->startErrorCapture();
-        // The failed column lookup also emits an "Undefined array key"
-        // warning mid-way — silenced while the fail-open outcome is pinned.
-        $options = $this->silenceDiagnostics(fn () => prepare_options(['edit' => [1 => 'nosuchtable.col']]));
-        $this->assertTrue($options['edit'][1]['required']);
-        $this->assertSuppressedDiagnostic('Undefined array key "col"');
+        // Previously required was inferred from missing data: the failed
+        // column lookup left the value unset, and !null marked the field
+        // required (with an "Undefined array key" warning on the way). Now
+        // the misconfiguration is only logged, on both the edit and insert
+        // side.
+        $options = prepare_options([
+            'edit' => [1 => 'nosuchtable.col'],
+            'insert' => [1 => 'nosuchtable.col'],
+        ]);
+        $this->assertArrayNotHasKey('required', $options['edit'][1]);
+        $this->assertArrayNotHasKey('required', $options['insert'][1]);
         $this->assertStringContainsString('not found in nullable query', $this->errorLogContents());
+    }
+
+    public function test_prepare_options_leaves_invalid_targets_unconstrained(): void
+    {
+        // A target without the table.column shape is logged, does not
+        // trigger schema introspection for a malformed table name, and does
+        // not become required. The list() destructuring of the short
+        // explode() emits an "Undefined array key 1" warning on the way —
+        // silenced and recorded.
+        $this->startErrorCapture();
+        $options = $this->silenceDiagnostics(fn () => prepare_options(['edit' => [1 => 'nodot']]));
+        $this->assertSame(['target' => 'nodot'], $options['edit'][1]);
+        $this->assertSuppressedDiagnostic('Undefined array key 1');
+        $this->assertStringContainsString('invalid target specification', $this->errorLogContents());
+        $this->assertStringNotContainsString('failed to produce results', $this->errorLogContents());
     }
 
     public function test_prepare_options_tableaction_sqlcondition_calls_a_missing_helper(): void
