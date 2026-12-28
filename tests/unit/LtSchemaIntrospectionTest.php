@@ -203,12 +203,28 @@ final class LtSchemaIntrospectionTest extends LtDatabaseTestCase
         $this->assertStringNotContainsString('failed to produce results', $this->errorLogContents());
     }
 
-    public function test_prepare_options_tableaction_sqlcondition_calls_a_missing_helper(): void
+    public function test_prepare_options_resolves_tableaction_sqlcondition(): void
     {
-        // Documents a defect: lt_query_count() is called here (and in the
-        // refreshtable API mode) but is not defined anywhere in the codebase.
-        $this->expectException(Error::class);
-        $this->expectExceptionMessage('lt_query_count');
-        prepare_options(['tableaction' => ['sqlcondition' => 'SELECT 1']]);
+        $this->startErrorCapture();
+        // lt_query_count() wraps the query in SELECT COUNT(*) FROM (...) AS
+        // tmp; the option is replaced with a boolean for the client's
+        // tableaction button gating.
+        $options = prepare_options(['tableaction' => ['sqlcondition' => 'SELECT id FROM account']]);
+        $this->assertSame(['sqlcondition' => true], $options['tableaction']);
+
+        // An empty result resolves to false, with no diagnostics
+        $options = prepare_options(['tableaction' => ['sqlcondition' => 'SELECT id FROM account WHERE id > 100']]);
+        $this->assertSame(['sqlcondition' => false], $options['tableaction']);
+        $this->assertSame('', $this->errorLogContents());
+    }
+
+    public function test_prepare_options_tableaction_sqlcondition_fails_closed(): void
+    {
+        $this->startErrorCapture();
+        // A broken sqlcondition logs the failure and resolves to false, so
+        // the button is hidden instead of the request crashing.
+        $options = prepare_options(['tableaction' => ['sqlcondition' => 'SELECT nope']]);
+        $this->assertSame(['sqlcondition' => false], $options['tableaction']);
+        $this->assertStringContainsString('Libtables error: query ', $this->errorLogContents());
     }
 }

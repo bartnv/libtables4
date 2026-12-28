@@ -90,6 +90,17 @@ final class LtApiContractTest extends LtApiTestCase
         $this->assertArrayNotHasKey('nochange', $result['json']);
     }
 
+    public function test_refreshtable_resolves_the_tableaction_sqlcondition(): void
+    {
+        // lt_query_count() wraps the sqlcondition query in SELECT COUNT(*) ;
+        // the option ships as a boolean for the client's button gating.
+        $result = $this->api->call('refreshtable', ['src' => 'apisqlcond:t'], ['crc' => 12345]);
+        $this->assertSame(
+            ['tableaction' => ['sqlcondition' => true]],
+            $result['json']['options']
+        );
+    }
+
     public function test_refreshtext_returns_the_formatted_query_text(): void
     {
         // sqlite divergence: lt_query_to_string() relies on SELECT rowCount()

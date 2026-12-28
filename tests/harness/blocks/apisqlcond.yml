@@ -1,0 +1,10 @@
+---
+type: table
+tag: t
+title: Sqlcondition
+query: SELECT id, username FROM account
+options:
+  tableaction:
+    text: touch
+    sqlcondition: "SELECT id FROM account WHERE active = true"
+    runsql: "SELECT 'table-ok'"

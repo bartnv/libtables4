@@ -171,9 +171,6 @@ friends even when the return value is the thing under test).
     the false result, triggering a PHP 8 `foreach() argument` warning
     (still fails closed; the sqlite/pg probes for unknown tables succeed
     with empty result sets, so only MySQL is exposed).
-  - `lt_query_count()` is called (in `prepare_options` and the
-    `refreshtable` mode) but defined nowhere — documented by
-    `LtSchemaIntrospectionTest::test_prepare_options_tableaction_sqlcondition_calls_a_missing_helper()`.
   - `error_rewrite` is never applied: `fatalerr()` reads `$lt_settings`
     without declaring it global (`LtApiContractTest`).
   - Row/table action conditions are re-checked server-side with
